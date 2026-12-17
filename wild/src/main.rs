@@ -19,6 +19,13 @@ fn run() -> libwild::error::Result {
     #[cfg(feature = "dhat")]
     let _profiler = dhat::Profiler::new_heap();
 
+    // A WASI module starts in "/", whatever directory the shell that started it was in. The shell
+    // exports PWD, so relative paths of the command line are resolved in that directory.
+    #[cfg(target_os = "wasi")]
+    if let Some(pwd) = std::env::var_os("PWD") {
+        let _ = std::env::set_current_dir(pwd);
+    }
+
     libwild::init_timing()?;
 
     let mut args = libwild::Args::new(std::env::args)?;
