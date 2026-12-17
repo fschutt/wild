@@ -73,6 +73,8 @@ perfetto = ["libwild/perfetto"]
 
 wasm = ["libwild/wasm"]
 
+wasix-chmod = ["libwild/wasix-chmod"]
+
 macho = ["libwild/macho"]
 
 coff = ["libwild/coff"]

@@ -92,6 +92,10 @@ fork = []
 # Support for linker-plugins.
 plugins = ["libloading", "lto"]
 
+# On a WASI host: mark the output executable with the call fd_chmod of Wasmer's WASIX
+# (wasix_32v1). A module built with this needs such a host to start.
+wasix-chmod = []
+
 # Enable support for emitting a perfetto trace.
 perfetto = ["perfetto-recorder/enable", "tracing/release_max_level_info"]
 

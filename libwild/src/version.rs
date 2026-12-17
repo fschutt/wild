@@ -39,6 +39,7 @@ impl std::fmt::Display for WildVersionInfo {
                 ("macho", cfg!(feature = "macho")),
                 ("perfetto", cfg!(feature = "perfetto")),
                 ("plugins", cfg!(feature = "plugins")),
+                ("wasix-chmod", cfg!(feature = "wasix-chmod")),
                 ("wasm", cfg!(feature = "wasm")),
                 ("wip", cfg!(feature = "wip")),
                 ("zstd", cfg!(feature = "zstd")),

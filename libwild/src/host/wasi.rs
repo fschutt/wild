@@ -49,9 +49,26 @@ pub(crate) mod fs {
 
     pub(crate) fn release_input_memory(_bytes: &InputBytes) {}
 
-    /// WASI has no execute permission bit; does nothing.
+    /// WASI has no execute permission bit, and a plain WASI host does nothing here. With the
+    /// feature `wasix-chmod` the file gets its mode from the WASIX call `fd_chmod`, which Wasmer
+    /// patched with fd-chmod.patch provides; a failure of the call (a host file system that has
+    /// no permission bits) leaves the file as it is.
     #[allow(clippy::unnecessary_wraps)]
-    pub(crate) fn make_executable(_file: &File) -> Result {
+    pub(crate) fn make_executable(file: &File) -> Result {
+        #[cfg(feature = "wasix-chmod")]
+        {
+            use std::os::fd::AsRawFd as _;
+
+            #[link(wasm_import_module = "wasix_32v1")]
+            unsafe extern "C" {
+                fn fd_chmod(fd: u32, mode: u32) -> u32;
+            }
+
+            // Safety: a plain call of the host with two integers.
+            let _ = unsafe { fd_chmod(file.as_raw_fd() as u32, 0o755) };
+        }
+        #[cfg(not(feature = "wasix-chmod"))]
+        let _ = file;
         Ok(())
     }
 
